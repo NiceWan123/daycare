@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Parent Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/chatbot.css">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Welcome, {{ user.get_full_name }}!</h1>
+    
+    <div class="dashboard-grid">
+        {% for child in children %}
+        <div class="card">
+            <h3>{{ child.get_full_name }}</h3>
+            <p><strong>Age:</strong> {{ child.get_age }} years old</p>
+            <p><strong>Gender:</strong> {{ child.get_gender_display }}</p>
+            <p><strong>Teacher:</strong> {{ child.assigned_teacher.user.get_full_name|default:"Not assigned" }}</p>
+            <a href="{% url 'monitoring:child_progress' child.id %}" class="btn btn-primary btn-sm">View Progress</a>
+        </div>
+        {% empty %}
+        <p>No children enrolled yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Floating Chatbot -->
+<div id="chatbot-widget">
+    <div id="chatbot-button">
+        <span>💬</span>
+    </div>
+    
+    <div id="chatbot-window" style="display: none;">
+        <div id="chatbot-header">
+            <h4>Assistant</h4>
+            <button id="chatbot-close">×</button>
+        </div>
+        
+        <div id="chatbot-messages">
+            <div class="bot-message">
+                <p>Hi! I'm here to help you. You can ask me about enrollment, schedules, grades, or anything else!</p>
+            </div>
+        </div>
+        
+        <div id="chatbot-input-area">
+            <input type="text" id="chatbot-input" placeholder="Type your question...">
+            <button id="chatbot-send">Send</button>
+        </div>
+        
+        <div id="teacher-chat-option" style="display: none;">
+            <p>Would you like to speak with a teacher?</p>
+            <select id="teacher-select">
+                <option value="">Select a teacher...</option>
+                {% for child in children %}
+                    {% if child.assigned_teacher %}
+                        <option value="{{ child.assigned_teacher.id }}">{{ child.assigned_teacher.user.get_full_name }}</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+            <button id="request-teacher-btn" class="btn btn-sm btn-primary">Connect</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/chatbot.js"></script>
+{% endblock %}

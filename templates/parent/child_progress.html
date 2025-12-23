@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Progress Report - {{ child.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2>Progress Report: {{ child.get_full_name }}</h2>
+            <p>Age: {{ child.get_age }} years | Teacher: {{ child.assigned_teacher.user.get_full_name|default:"Not assigned" }}</p>
+        </div>
+        
+        <!-- Attendance Summary -->
+        <div class="attendance-summary" style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+            <h3>This Month's Attendance</h3>
+            <div style="display: flex; gap: 2rem;">
+                <div>
+                    <strong>Present:</strong> {{ attendance_summary.P|default:0 }} days
+                </div>
+                <div>
+                    <strong>Absent:</strong> {{ attendance_summary.A|default:0 }} days
+                </div>
+                <div>
+                    <strong>Late:</strong> {{ attendance_summary.L|default:0 }} days
+                </div>
+            </div>
+        </div>
+        
+        <!-- Grades by Quarter -->
+        {% for quarter, categories in grades_by_quarter.items %}
+        <div class="quarter-section" style="margin-bottom: 2rem;">
+            <h3 style="color: #667eea; border-bottom: 2px solid #667eea; padding-bottom: 0.5rem;">
+                {{ quarter }} - {% for q_val, q_label in quarters %}{% if q_val == quarter %}{{ q_label }}{% endif %}{% endfor %}
+            </h3>
+            
+            {% for category_name, grades in categories.items %}
+            <div class="category-section" style="margin: 1rem 0; background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                <h4>{{ category_name }}</h4>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60%;">Competency</th>
+                            <th style="width: 15%;">Rating</th>
+                            <th style="width: 25%;">Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for grade in grades %}
+                        <tr>
+                            <td>{{ grade.competency.description }}</td>
+                            <td>
+                                <span class="rating-badge rating-{{ grade.rating }}">
+                                    {{ grade.get_rating_display }}
+                                </span>
+                            </td>
+                            <td>{{ grade.remarks|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+        </div>
+        {% empty %}
+        <p style="text-align: center; padding: 2rem;">No grades recorded yet for this school year.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.rating-badge {
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+.rating-B {
+    background: #fff3cd;
+    color: #856404;
+}
+.rating-D {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+.rating-C {
+    background: #d4edda;
+    color: #155724;
+}
+</style>
+{% endblock %}

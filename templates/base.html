@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Kindergarten Management System{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>🎓 Kindergarten System</h2>
+            </div>
+            <ul class="nav-menu">
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'users:dashboard' %}">Dashboard</a></li>
+                    
+                    {% if user.user_type == 'admin' or user.is_superuser %}
+                        <li class="dropdown">
+                            <a href="#" class="dropbtn">Users ▼</a>
+                            <div class="dropdown-content">
+                                <a href="{% url 'users:add_teacher' %}">Add Teacher</a>
+                                <a href="{% url 'users:add_parent' %}">Add Parent</a>
+                                <a href="{% url 'users:add_child' %}">Add Child</a>
+                                <a href="{% url 'users:teacher_list' %}">Teachers</a>
+                                <a href="{% url 'users:parent_list' %}">Parents</a>
+                                <a href="{% url 'users:child_list' %}">Children</a>
+                            </div>
+                        </li>
+                        <li><a href="{% url 'users:enrollment_list' %}">Enrollments</a></li>
+                    {% endif %}
+                    
+                    {% if user.user_type == 'teacher' %}
+                        <li><a href="{% url 'monitoring:student_list' %}">My Students</a></li>
+                        <li><a href="{% url 'monitoring:attendance' %}">Attendance</a></li>
+                        <li><a href="{% url 'information:teacher_chats' %}">Messages</a></li>
+                    {% endif %}
+                    
+                    {% if user.user_type == 'parent' %}
+                        <li><a href="{% url 'information:announcements' %}">Announcements</a></li>
+                        <li><a href="{% url 'information:events' %}">Events</a></li>
+                    {% endif %}
+                    
+                    <li class="user-info">
+                        <span>👤 {{ user.get_full_name|default:user.username }}</span>
+                    </li>
+                    <li><a href="{% url 'users:logout' %}" class="btn-logout">Logout</a></li>
+                {% else %}
+                    <li><a href="{% url 'users:login' %}" class="btn-login">Login</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Kindergarten Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/main.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

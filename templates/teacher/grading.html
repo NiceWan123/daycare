@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Grade Student - {{ child.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2>Grade Student: {{ child.get_full_name }}</h2>
+            <p>Age: {{ child.get_age }} years | Parent: {{ child.parent.user.get_full_name }}</p>
+        </div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>School Year:</label>
+                <input type="text" name="school_year" value="{{ current_year }}" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Quarter:</label>
+                <select name="quarter" class="form-control" required>
+                    {% for value, label in quarters %}
+                        <option value="{{ value }}" {% if value == current_quarter %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            {% for category, items in grouped_competencies.items %}
+            <div class="competency-section">
+                <h3>{{ category }}</h3>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%;">Competency</th>
+                            <th style="width: 20%;">Rating</th>
+                            <th style="width: 30%;">Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.competency.description }}</td>
+                            <td>
+                                <select name="rating_{{ item.competency.id }}" class="form-control">
+                                    <option value="">Not Graded</option>
+                                    <option value="B" {% if item.grade and item.grade.rating == 'B' %}selected{% endif %}>B - Beginning</option>
+                                    <option value="D" {% if item.grade and item.grade.rating == 'D' %}selected{% endif %}>D - Developing</option>
+                                    <option value="C" {% if item.grade and item.grade.rating == 'C' %}selected{% endif %}>C - Consistent</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" name="remarks_{{ item.competency.id }}" value="{{ item.grade.remarks|default:'' }}" class="form-control" placeholder="Optional remarks">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endfor %}
+            
+            <div class="form-group">
+                <button type="submit" class="btn btn-success">Save Grades</button>
+                <a href="{% url 'monitoring:student_list' %}" class="btn btn-primary">Back to Students</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.competency-section {
+    margin: 2rem 0;
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+.competency-section h3 {
+    color: #667eea;
+    margin-bottom: 1rem;
+    border-bottom: 2px solid #667eea;
+    padding-bottom: 0.5rem;
+}
+</style>
+{% endblock %}

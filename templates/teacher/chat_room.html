@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat with {{ chat_room.parent.user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h2>Chat with {{ chat_room.parent.user.get_full_name }}</h2>
+            <p>Subject: {{ chat_room.subject|default:"General Inquiry" }}</p>
+        </div>
+        
+        <div id="chat-container">
+            <div id="message-list">
+                {% for message in messages %}
+                <div class="message {% if message.sender == user %}sent{% else %}received{% endif %}">
+                    <div class="message-header">
+                        <strong>{{ message.sender.get_full_name }}</strong>
+                        <span class="timestamp">{{ message.created_at|date:"h:i A" }}</span>
+                    </div>
+                    <p>{{ message.message }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div id="message-input-area">
+                <input type="text" id="message-input" placeholder="Type your message..." class="form-control">
+                <button id="send-message" class="btn btn-primary">Send</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+#chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 600px;
+}
+#message-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+.message {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    border-radius: 10px;
+    max-width: 70%;
+}
+.message.sent {
+    background: #667eea;
+    color: white;
+    margin-left: auto;
+}
+.message.received {
+    background: white;
+    border: 1px solid #e0e0e0;
+}
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+.message.sent .message-header {
+    color: rgba(255,255,255,0.9);
+}
+.message p {
+    margin: 0;
+}
+.timestamp {
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+#message-input-area {
+    display: flex;
+    gap: 1rem;
+}
+#message-input {
+    flex: 1;
+}
+</style>
+
+<script>
+const roomId = {{ chat_room.id }};
+const userId = {{ user.id }};
+const chatSocket = new WebSocket(
+    'ws://' + window.location.host + '/ws/chat/' + roomId + '/'
+);
+
+chatSocket.onmessage = function(e) {
+    const data = JSON.parse(e.data);
+    addMessageToList(data);
+};
+
+chatSocket.onclose = function(e) {
+    console.error('Chat socket closed');
+};
+
+document.getElementById('send-message').addEventListener('click', sendMessage);
+document.getElementById('message-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        sendMessage();
+    }
+});
+
+function sendMessage() {
+    const messageInput = document.getElementById('message-input');
+    const message = messageInput.value.trim();
+    
+    if (message === '') return;
+    
+    chatSocket.send(JSON.stringify({
+        'message': message,
+        'user_id': userId
+    }));
+    
+    messageInput.value = '';
+}
+
+function addMessageToList(data) {
+    const messageList = document.getElementById('message-list');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${data.user_id == userId ? 'sent' : 'received'}`;
+    
+    messageDiv.innerHTML = `
+        <div class="message-header">
+            <strong>${data.username}</strong>
+            <span class="timestamp">${new Date(data.timestamp).toLocaleTimeString()}</span>
+        </div>
+        <p>${data.message}</p>
+    `;
+    
+    messageList.appendChild(messageDiv);
+    messageList.scrollTop = messageList.scrollHeight;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+<!-- ============================================================================
+FILE: templates/home.html
+============================================================================ -->
+{% extends 'base.html' %}
+
+{% block title %}Home - Kindergarten System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="hero-section" style="text-align: center; padding: 4rem 0;">
+        <h1 style="font-size: 3rem; color: #667eea; margin-bottom: 1rem;">Welcome to Kindergarten Management System</h1>
+        <p style="font-size: 1.3rem; color: #666; margin-bottom: 2rem;">A comprehensive platform for managing kindergarten operations</p>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'users:login' %}" class="btn btn-primary" style="font-size: 1.2rem; padding: 1rem 2rem;">Login to Continue</a>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3>👨‍🏫 For Teachers</h3>
+            <p>Grade students, track attendance, and communicate with parents</p>
+        </div>
+        <div class="card">
+            <h3>👨‍👩‍👧 For Parents</h3>
+            <p>View your child's progress, receive announcements, and chat with teachers</p>
+        </div>
+        <div class="card">
+            <h3>⚙️ For Administrators</h3>
+            <p>Manage users, enrollments, and system settings</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

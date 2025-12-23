@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Announcements{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Announcements</h1>
+    
+    {% for announcement in announcements %}
+    <div class="card">
+        <div class="announcement-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="margin: 0;">{{ announcement.title }}</h3>
+            <span class="priority-badge priority-{{ announcement.priority }}">
+                {{ announcement.get_priority_display }}
+            </span>
+        </div>
+        
+        {% if announcement.image %}
+        <img src="{{ announcement.image.url }}" alt="{{ announcement.title }}" style="max-width: 100%; border-radius: 8px; margin-bottom: 1rem;">
+        {% endif %}
+        
+        <p>{{ announcement.content|linebreaks }}</p>
+        
+        <div style="color: #666; font-size: 0.9rem; margin-top: 1rem;">
+            Posted on {{ announcement.created_at|date:"M d, Y" }}
+            {% if announcement.expiry_date %}
+            | Expires: {{ announcement.expiry_date|date:"M d, Y" }}
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="card">
+        <p style="text-align: center;">No announcements at this time.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+.priority-badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.priority-low {
+    background: #e0e0e0;
+    color: #666;
+}
+.priority-medium {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+.priority-high {
+    background: #fff3cd;
+    color: #856404;
+}
+.priority-urgent {
+    background: #f8d7da;
+    color: #721c24;
+}
+</style>
+{% endblock %}
